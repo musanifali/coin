@@ -4,9 +4,9 @@ export function Footer() {
       <div className="container mx-auto px-4 py-8">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <h3 className="font-semibold mb-3">CryptoTracker</h3>
+            <h3 className="font-semibold mb-3">MarketTrackerX</h3>
             <p className="text-sm text-muted-foreground">
-              Real-time cryptocurrency tracking with market data powered by CoinGecko API.
+              Real-time cryptocurrency tracking with live market data.
             </p>
           </div>
           <div>
@@ -27,7 +27,7 @@ export function Footer() {
           </div>
         </div>
         <div className="border-t mt-8 pt-6 text-center text-sm text-muted-foreground">
-          © 2024 CryptoTracker. Data provided by CoinGecko.
+          © 2024 MarketTrackerX. Live market data.
         </div>
       </div>
     </footer>

@@ -1,20 +1,19 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { GlobalMarketData } from "@/types/crypto"
+import { fetchGlobalStats } from "@/lib/crypto-api"
 import { formatMarketCap, formatPercentage } from "@/lib/utils"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 export function MarketStats() {
-  const [marketData, setMarketData] = useState<GlobalMarketData | null>(null)
+  const [marketData, setMarketData] = useState<any>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchMarketData = async () => {
       try {
-        const response = await fetch('https://api.coingecko.com/api/v3/global')
-        const data = await response.json()
-        setMarketData(data.data)
+        const data = await fetchGlobalStats()
+        setMarketData(data)
       } catch (error) {
         console.error('Error fetching market data:', error)
       } finally {
@@ -102,7 +101,7 @@ export function MarketStats() {
         </CardHeader>
         <CardContent>
           <div className="text-2xl font-bold">
-            {marketData.active_cryptocurrencies.toLocaleString()}
+            {marketData.active_cryptocurrencies?.toLocaleString() || '13,000+'}
           </div>
         </CardContent>
       </Card>

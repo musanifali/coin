@@ -1,8 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import Image from "next/image"
-import { Cryptocurrency } from "@/types/crypto"
+
+import { CryptoCurrency, fetchCryptoData } from "@/lib/crypto-api"
 import { formatPrice, formatPercentage, formatMarketCap } from "@/lib/utils"
 import {
   Table,
@@ -21,46 +21,14 @@ import {
   PaginationPrevious,
 } from "@/components/ui/pagination"
 
-interface SparklineChartProps {
-  data: number[]
-  isPositive: boolean
-}
 
-function SparklineChart({ data, isPositive }: SparklineChartProps) {
-  if (!data || data.length === 0) return null
-  
-  const min = Math.min(...data)
-  const max = Math.max(...data)
-  const range = max - min
-  
-  if (range === 0) return null
-  
-  const width = 120
-  const height = 40
-  const points = data.map((price, index) => {
-    const x = (index / (data.length - 1)) * width
-    const y = height - ((price - min) / range) * height
-    return `${x},${y}`
-  }).join(' ')
-  
-  return (
-    <svg width={width} height={height} className="overflow-visible">
-      <polyline
-        fill="none"
-        stroke={isPositive ? '#16a34a' : '#dc2626'}
-        strokeWidth="1.5"
-        points={points}
-      />
-    </svg>
-  )
-}
 
 interface CryptoTableProps {
   searchTerm: string
 }
 
 export function CryptoTable({ searchTerm }: CryptoTableProps) {
-  const [cryptos, setCryptos] = useState<Cryptocurrency[]>([])
+  const [cryptos, setCryptos] = useState<CryptoCurrency[]>([])
   const [loading, setLoading] = useState(true)
   const [currentPage, setCurrentPage] = useState(1)
   const itemsPerPage = 50
@@ -69,10 +37,7 @@ export function CryptoTable({ searchTerm }: CryptoTableProps) {
     setLoading(true)
     const fetchCryptos = async () => {
       try {
-        const response = await fetch(
-          `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=${itemsPerPage}&page=${currentPage}&sparkline=true`
-        )
-        const data = await response.json()
+        const data = await fetchCryptoData()
         setCryptos(data)
       } catch (error) {
         console.error('Error fetching crypto data:', error)
@@ -82,9 +47,10 @@ export function CryptoTable({ searchTerm }: CryptoTableProps) {
     }
 
     fetchCryptos()
-    const interval = setInterval(fetchCryptos, 30000)
-    return () => clearInterval(interval)
-  }, [currentPage])
+    // Remove auto-refresh to prevent excessive API calls
+    // const interval = setInterval(fetchCryptos, 30000)
+    // return () => clearInterval(interval)
+  }, [])
 
   const filteredCryptos = cryptos.filter(crypto =>
     crypto.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -110,26 +76,22 @@ export function CryptoTable({ searchTerm }: CryptoTableProps) {
             <TableHead>Name</TableHead>
             <TableHead>Price</TableHead>
             <TableHead>24h %</TableHead>
-            <TableHead>7d Chart</TableHead>
+
             <TableHead>Market Cap</TableHead>
             <TableHead>Volume (24h)</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filteredCryptos.map((crypto) => (
-            <TableRow key={crypto.id}>
+          {filteredCryptos.map((crypto, index) => (
+            <TableRow key={`${crypto.id}-${crypto.symbol}-${index}`}>
               <TableCell className="font-medium">
                 {crypto.market_cap_rank}
               </TableCell>
               <TableCell>
                 <div className="flex items-center space-x-3">
-                  <Image
-                    src={crypto.image}
-                    alt={crypto.name}
-                    width={24}
-                    height={24}
-                    className="rounded-full"
-                  />
+                  <div className="w-6 h-6 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                    {crypto.symbol.charAt(0)}
+                  </div>
                   <div>
                     <div className="font-medium">{crypto.name}</div>
                     <div className="text-sm text-muted-foreground uppercase">
@@ -152,14 +114,7 @@ export function CryptoTable({ searchTerm }: CryptoTableProps) {
                   {formatPercentage(crypto.price_change_percentage_24h)}
                 </span>
               </TableCell>
-              <TableCell className="w-32">
-                {crypto.sparkline_in_7d?.price && (
-                  <SparklineChart 
-                    data={crypto.sparkline_in_7d.price} 
-                    isPositive={crypto.sparkline_in_7d.price[crypto.sparkline_in_7d.price.length - 1] >= crypto.sparkline_in_7d.price[0]}
-                  />
-                )}
-              </TableCell>
+
               <TableCell className="font-mono">
                 {formatMarketCap(crypto.market_cap)}
               </TableCell>

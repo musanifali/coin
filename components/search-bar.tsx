@@ -18,6 +18,7 @@ export function SearchBar({ searchTerm, onSearchChange }: SearchBarProps) {
         value={searchTerm}
         onChange={(e) => onSearchChange(e.target.value)}
         className="pl-10"
+        suppressHydrationWarning
       />
     </div>
   )
